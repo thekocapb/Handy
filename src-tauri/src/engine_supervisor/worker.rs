@@ -5,6 +5,8 @@
 //! A dedicated thread reads stdin so the parent's writes never block, and
 //! the worker exits the moment the parent goes away, even if hung.
 
+mod tiny_engine;
+
 use super::protocol::{
     read_message, write_message, DeviceInfo, DeviceSelector, LoadedInfo, Request, Response,
 };
@@ -27,6 +29,12 @@ pub(super) const LOG_LINE_PREFIX: &str = "\u{1}";
 struct Incoming {
     request: Request,
     pcm: Vec<f32>,
+}
+
+// Both engines use the existing worker lifetime, timeout and cancellation protocol.
+enum Engine {
+    Native(Box<(Session, LoadedInfo)>),
+    Tiny(Box<tinyasr::Models>),
 }
 
 pub fn run() -> i32 {
@@ -79,7 +87,7 @@ pub fn run() -> i32 {
     );
 
     let mut output = protocol_out;
-    let mut session: Option<(Session, LoadedInfo)> = None;
+    let mut session: Option<Engine> = None;
 
     while let Ok(Incoming { request, pcm }) = requests.recv() {
         let finished_run = matches!(request, Request::Run { .. });
@@ -103,17 +111,32 @@ pub fn run() -> i32 {
             } => {
                 // Free any previous model first to avoid holding two at once.
                 session = None;
-                match load(&path, backend, device) {
-                    Ok(loaded) => {
-                        let info = loaded.1.clone();
-                        session = Some(loaded);
+                let loaded = if path.file_name().and_then(|s| s.to_str())
+                    == Some(crate::managers::model::TINYASR_FILE)
+                {
+                    tiny_engine::load(&path)
+                        .map(|(model, info)| (Engine::Tiny(Box::new(model)), info))
+                } else {
+                    load(&path, backend, device).map(|pair| {
+                        let info = pair.1.clone();
+                        (Engine::Native(Box::new(pair)), info)
+                    })
+                };
+                match loaded {
+                    Ok((engine, info)) => {
+                        session = Some(engine);
                         Response::Loaded(info)
                     }
                     Err(e) => Response::Error(e),
                 }
             }
             Request::Run { options } => match session.as_mut() {
-                Some((session, info)) => {
+                Some(Engine::Tiny(model)) => match tiny_engine::batch(model, &pcm, &options) {
+                    Ok(transcript) => Response::Transcript(transcript),
+                    Err(message) => Response::Error(message),
+                },
+                Some(Engine::Native(pair)) => {
+                    let (session, info) = pair.as_mut();
                     if inject_fault("run", info.on_gpu) {
                         injected_backend_error()
                     } else {
@@ -126,12 +149,20 @@ pub fn run() -> i32 {
                 None => not_loaded(),
             },
             Request::StreamBegin { run, stream } => match session.as_mut() {
-                Some((session, info)) => match session.stream(&run, &stream) {
+                Some(Engine::Tiny(model)) => {
+                    if let Err(e) = tiny_engine::stream(model, &run, &requests, &mut output) {
+                        error!("TinyASR stream protocol: {}", e);
+                        return 1;
+                    }
+                    crate::memory::trim_freed_memory();
+                    continue;
+                }
+                Some(Engine::Native(pair)) => match pair.0.stream(&run, &stream) {
                     Ok(stream) => {
                         if write_message(&mut output, &Response::Ok, None).is_err() {
                             return 1;
                         }
-                        let on_gpu = info.on_gpu;
+                        let on_gpu = pair.1.on_gpu;
                         if let Err(e) = serve_stream(stream, &requests, &mut output, on_gpu) {
                             error!("Protocol write failed during stream: {}", e);
                             return 1;

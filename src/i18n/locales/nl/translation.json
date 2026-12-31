@@ -35,6 +35,9 @@
       "continue": "Doorgaan"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "Snelste van 3 op M4 · 5,4 s Russisch in 61 ms"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Snel en redelijk nauwkeurig."

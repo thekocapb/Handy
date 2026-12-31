@@ -17,10 +17,41 @@ export type { CatalogModel, MachineTier };
 
 const M = catalog.methodology;
 
-/** Curated speech models. */
-export const CURATED_ASR: CatalogModel[] = catalog.curatedModels.filter(
-  (m) => m.role === "asr",
-);
+/** Local extension. Keep upstream grades and the published catalog intact. */
+export const TINYASR: CatalogModel = {
+  id: "tinyasr-en-ru-uk",
+  name: "Telegram TinyASR",
+  description: "Fastest of 3 on M4 · 5.4 s of Russian in 61 ms",
+  repository: "TelegramMessenger/TinyASR",
+  revision: "c2e03f26442ab2e4b9e14c3919a85eede2f86d84",
+  previousRevisions: [],
+  license: "apache-2.0",
+  family: "tinyasr",
+  parameters: "~60M",
+  languages: ["en", "ru", "uk"],
+  capabilities: {
+    streaming: true,
+    translate: false,
+    languageDetection: false,
+    timestamps: false,
+  },
+  quant: "INT4",
+  role: "asr",
+  curated: true,
+  files: {
+    INT4: {
+      filename: "tinyasr-en-ru-uk.tzf",
+      size: 38257705,
+      sha256:
+        "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69",
+    },
+  },
+};
+
+export const CURATED_ASR: CatalogModel[] = [
+  TINYASR,
+  ...catalog.curatedModels.filter((m) => m.role === "asr"),
+];
 
 /** Measured word (or character) error for one language, in percent. */
 export const errorFor = (
@@ -98,8 +129,8 @@ const PACKAGE_ROLES = [
 export const picksFor = (
   languages: string[],
   offered: (model: CatalogModel) => boolean,
-): ModelPick[] =>
-  catalog
+): ModelPick[] => {
+  const picks = catalog
     .recommend(languages)
     .filter((r) => offered(r.model))
     .map((r) => {
@@ -108,6 +139,19 @@ export const picksFor = (
     })
     .filter((p): p is ModelPick => p !== null)
     .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
+
+  // This pack needs a single language. Leave multilingual recommendations alone.
+  if (
+    languages.length === 1 &&
+    modelMatchesLanguage(TINYASR, languages[0]) &&
+    offered(TINYASR)
+  ) {
+    // "Faster" and "More accurate" compare against the upstream pick.
+    // Other models stay available in the full list without relative labels.
+    return [{ model: TINYASR, role: "pick" }];
+  }
+  return picks;
+};
 
 /** Usable models for these languages, ordered by the package's overall cost on this tier. */
 const rankFor = (

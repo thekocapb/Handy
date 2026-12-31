@@ -35,6 +35,9 @@
       "continue": "Pokračovat"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "Nejrychlejší ze 3 na M4 · 5,4 s ruštiny za 61 ms"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Rychlý a poměrně přesný."

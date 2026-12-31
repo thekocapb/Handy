@@ -35,6 +35,9 @@
       "continue": "Շարունակել"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "M4-ում 3-ից ամենաարագը · 5,4 վ ռուսերեն խոսքը՝ 61 մվ-ում"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Արագ և բավականին ճշգրիտ։"

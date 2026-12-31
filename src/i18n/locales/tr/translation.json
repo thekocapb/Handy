@@ -35,6 +35,9 @@
       "continue": "Devam et"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "M4'te 3 modelin en hızlısı · 5,4 sn Rusça için 61 ms"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Hızlı ve oldukça doğru."

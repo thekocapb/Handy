@@ -35,6 +35,9 @@
       "continue": "Tovább"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "M4-en 3 közül a leggyorsabb · 5,4 mp orosz beszéd 61 ms alatt"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Gyors és meglehetősen pontos."

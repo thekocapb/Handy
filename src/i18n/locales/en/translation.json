@@ -35,6 +35,9 @@
       "continue": "Continue"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "Fastest of 3 on M4 · 5.4 s of Russian in 61 ms"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Fast and fairly accurate."

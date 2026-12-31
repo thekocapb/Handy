@@ -35,6 +35,9 @@
       "continue": "Tiếp tục"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "Nhanh nhất trong 3 mẫu trên M4 · 5,4 giây tiếng Nga trong 61 ms"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Nhanh và khá chính xác."

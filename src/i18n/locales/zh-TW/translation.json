@@ -35,6 +35,9 @@
       "continue": "繼續"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "M4 上三款中最快 · 5.4 秒俄語僅需 61 毫秒"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "快速且相當準確"

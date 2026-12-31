@@ -35,6 +35,9 @@
       "continue": "המשך"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "המהיר מבין 3 ב־M4 · 5.4 שניות ברוסית ב־61 אלפיות השנייה"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "מהיר ודי מדויק."

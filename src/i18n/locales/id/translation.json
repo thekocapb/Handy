@@ -35,6 +35,9 @@
       "continue": "Lanjutkan"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "Tercepat dari 3 di M4 · 5,4 dtk bahasa Rusia dalam 61 md"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Cepat dan cukup akurat."

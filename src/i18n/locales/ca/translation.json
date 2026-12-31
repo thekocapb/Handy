@@ -35,6 +35,9 @@
       "continue": "Continua"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "El més ràpid de 3 a M4 · 5,4 s de rus en 61 ms"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Ràpid i força precís."

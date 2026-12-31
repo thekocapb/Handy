@@ -35,6 +35,9 @@
       "continue": "Fortsæt"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "Hurtigst af 3 på M4 · 5,4 s russisk på 61 ms"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Hurtig og ret nøjagtig."

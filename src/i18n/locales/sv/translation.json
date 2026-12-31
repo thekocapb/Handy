@@ -35,6 +35,9 @@
       "continue": "Fortsätt"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "Snabbast av 3 på M4 · 5,4 s ryska på 61 ms"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Snabb och ganska noggrann."

@@ -35,6 +35,9 @@
       "continue": "متابعة"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "الأسرع بين 3 على M4 · 5.4 ثوانٍ بالروسية في 61 ملّي ثانية"
+      },
       "small": {
         "name": "Whisper Small",
         "description": ".سريع ودقيق إلى حد ما"
