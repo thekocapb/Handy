@@ -102,6 +102,8 @@
             };
 
             postPatch = ''
+              mkdir -p src-tauri/vendor
+              cp -r ${import ./.nix/tinyasr.nix { inherit pkgs; }} src-tauri/vendor/tinyasr
               ${pkgs.jq}/bin/jq '.bundle.createUpdaterArtifacts = false' \
                 src-tauri/tauri.conf.json > $TMPDIR/tauri.conf.json
               cp $TMPDIR/tauri.conf.json src-tauri/tauri.conf.json
@@ -178,7 +180,7 @@
 
             meta = {
               description = "A free, open source, and extensible speech-to-text application that works completely offline";
-              homepage = "https://github.com/cjpais/Handy";
+              homepage = "https://github.com/thekocapb/Handy";
               license = lib.licenses.mit;
               mainProgram = "handy";
               platforms = supportedSystems;
