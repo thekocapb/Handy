@@ -188,6 +188,9 @@ jobs:
           set -euo pipefail
           package=$(find "$PWD/packages" -name '*.AppImage' -print -quit)
           test -f "$package"
+          # Headless runners lack the desktop graphics stack required by WebKit.
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth libegl1 libgl1 libgles2 libgl1-mesa-dri libwayland-client0 libgtk-layer-shell0 libasound2t64 libvulkan1
           chmod +x "$package"
           export HANDY_NO_GTK_LAYER_SHELL=1 APPIMAGE_EXTRACT_AND_RUN=1
           xvfb-run -a python3 scripts/verify-tinyasr.py "$package"
