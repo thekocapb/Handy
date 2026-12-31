@@ -16,6 +16,10 @@ on:
         description: Expected SHA-256 for release disk images
         type: string
         required: false
+      linux_install:
+        description: Check Fedora DNF installation and the AppImage launcher on Linux
+        type: boolean
+        default: false
       runner:
         description: Matching runner architecture
         type: choice
@@ -129,7 +133,7 @@ jobs:
             find packages -type f -exec sha256sum {} +
           fi
       - name: Install Debian package and test all available Linux formats
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && !inputs.linux_install
         run: |
           set -euo pipefail
           sudo apt-get update
@@ -159,6 +163,34 @@ jobs:
             count=$((count+1))
           done < <(find "$PWD/packages" -type f \( -name '*.AppImage' -o -name '*.rpm' -o -name '*.deb' \) -print0)
           test "$count" -gt 0
+      - name: Install RPM with DNF on Fedora and run the installed worker
+        if: runner.os == 'Linux' && inputs.linux_install
+        run: |
+          set -euo pipefail
+          package=$(find "$PWD/packages" -name '*.rpm' -print -quit)
+          test -f "$package"
+          docker run --rm -i \
+            -v "$package:/tmp/handy.rpm:ro" \
+            -v "$PWD/scripts:/check/scripts:ro" \
+            -v "$PWD/src-tauri/vendor/tinyasr/models:/check/src-tauri/vendor/tinyasr/models:ro" \
+            registry.fedoraproject.org/fedora:44 bash -seu <<'FEDORA'
+          dnf install -y --setopt=install_weak_deps=false /tmp/handy.rpm python3 xorg-x11-server-Xvfb alsa-lib libXtst
+          rpm -qf /usr/bin/handy
+          ldd /usr/bin/handy
+          export DISPLAY=:99 HANDY_NO_GTK_LAYER_SHELL=1
+          Xvfb :99 -screen 0 1280x720x24 -nolisten tcp &
+          sleep 1
+          python3 /check/scripts/verify-tinyasr.py /usr/bin/handy
+          FEDORA
+      - name: Run the AppImage launcher without FUSE
+        if: always() && !cancelled() && runner.os == 'Linux' && inputs.linux_install
+        run: |
+          set -euo pipefail
+          package=$(find "$PWD/packages" -name '*.AppImage' -print -quit)
+          test -f "$package"
+          chmod +x "$package"
+          export HANDY_NO_GTK_LAYER_SHELL=1 APPIMAGE_EXTRACT_AND_RUN=1
+          xvfb-run -a python3 scripts/verify-tinyasr.py "$package"
       - name: Install NSIS and MSI in separate folders and test the installed apps
         if: runner.os == 'Windows'
         shell: pwsh
