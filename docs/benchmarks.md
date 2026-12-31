@@ -1,6 +1,6 @@
 # Russian dictation in Handy
 
-[Download](https://github.com/thekocapb/Handy/releases/tag/v0.10.3-tinyasr.1) · [Timings CSV](tinyasr-speed.csv) · [Russian instructions](README.ru.md)
+[Download](https://github.com/thekocapb/Handy/releases/tag/v0.10.3-tinyasr.1) · [Timings CSV](tinyasr-speed.csv) · [На русском](benchmarks.ru.md) · [Setup](README.en.md)
 
 **TinyASR was the fastest of three on the M4** for a short Russian sentence. On the Windows PC, TinyASR loaded fastest, while Parakeet TDT v3 transcribed that sentence fastest after loading. **GigaAM Multi v2 had the lowest word error rate** on our 100-clip Russian evaluation. The tests below measure different aspects of dictation.
 
@@ -75,7 +75,7 @@ The dataset is from [FLEURS, Conneau et al.](https://arxiv.org/abs/2205.12446). 
 
 ## Everyday Russian dictation
 
-A separate local test used 72 Russian dictations from one speaker, about 8 minutes 40 seconds in total. There were no manually verified references. To compare models on the same material, three other recognizers produced independent candidate texts per clip. We chose the candidate with the smallest total word edit distance to the other two, breaking ties in the order Whisper Large v3 Q5_K_M, Qwen3 ASR 1.7B Q8, Voxtral Mini 4B Realtime Q5_K_M. The candidates contributed 1,212 words across all chosen texts. This measures **disagreement with an automatic reference**. Shared recognition errors, spelling conventions and related model families can bias it. Use the FLEURS table above for reference-based WER.
+A separate local test used 72 Russian dictations from one speaker, about 8 minutes 40 seconds in total. Recordings had a Russian language tag and lasted between 0.5 and 30 seconds. There were no manually verified references. To compare models on the same material, three other recognizers produced independent candidate texts per clip. We chose the candidate with the smallest total word edit distance to the other two, breaking ties in the order Whisper Large v3 Q5_K_M, Qwen3 ASR 1.7B Q8, Voxtral Mini 4B Realtime Q5_K_M. The candidates contributed 1,212 words across all chosen texts. This measures **disagreement with an automatic reference**. Shared recognition errors, spelling conventions and related model families can bias it. Use the FLEURS table above for reference-based WER.
 
 | Model                  | Word edits per 100 automatic reference words | Empty outputs |
 | ---------------------- | -------------------------------------------: | ------------: |

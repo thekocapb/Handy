@@ -4,7 +4,7 @@
 
 В этой независимой сборке [Handy 0.10.3](https://github.com/cjpais/Handy/tree/v0.10.3) модель [Telegram TinyASR](https://github.com/dkaraush/tinyasr) можно выбрать прямо в приложении. Она работает на процессоре, поддерживает русский, украинский и английский языки. После загрузки модели объёмом 36,5 МиБ распознавание работает без интернета.
 
-[English](README.en.md) · [Сравнение с оригиналом](../README.md) · [Результаты тестов](benchmarks.md)
+[English](README.en.md) · [Сравнение с оригиналом](../README.md) · [Результаты тестов](benchmarks.ru.md)
 
 ## Как начать диктовать
 
@@ -26,4 +26,4 @@
 
 На 100 записях открытого набора FLEURS доля ошибок по словам составила **5,97%** у TinyASR и **11,14%** у Nemotron 3.5. Знак вопроса в карточке означает, что для модели пока нет официальной оценки Handy.
 
-[Результаты по моделям и методика](benchmarks.md) · [Таблица разработчиков TinyASR](https://dkaraush.github.io/tinyasr/benchmark.html) · [Сборка из исходников](../BUILD.md)
+[Результаты по моделям и методика](benchmarks.ru.md) · [Таблица разработчиков TinyASR](https://dkaraush.github.io/tinyasr/benchmark.html) · [Сборка из исходников](../BUILD.md)

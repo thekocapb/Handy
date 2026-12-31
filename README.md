@@ -1,12 +1,12 @@
 # Handy + Telegram TinyASR
 
-[Оригинальный README Handy](README.upstream.md) · [Репозиторий cjpais/Handy](https://github.com/cjpais/Handy) · [English](#why-this-fork-exists)
+[Оригинальный README Handy](README.upstream.md) · [Исходный файл без изменений](https://github.com/cjpais/Handy/blob/cbde284ecdd9c157a9fea81ee7459b4967f9d840/README.md) · [English](#why-this-fork-exists)
 
 ## Зачем нужен этот форк
 
 Чтобы диктовать на русском, украинском или английском прямо в Handy с компактной моделью [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR). Она занимает **36,5 МиБ**, работает на процессоре и после загрузки распознаёт речь без интернета. Видеокарта не нужна.
 
-[Скачать для Mac · Apple Silicon](https://github.com/thekocapb/Handy/releases/download/v0.10.3-tinyasr.1/Handy-TinyASR-macOS-arm64.zip) · [Скачать для Windows · x64](https://github.com/thekocapb/Handy/releases/download/v0.10.3-tinyasr.1/Handy-TinyASR-Windows-x64.zip) · [Установка](docs/README.ru.md) · [Все тесты](docs/benchmarks.md) · [Релизы](https://github.com/thekocapb/Handy/releases)
+[Скачать для Mac · Apple Silicon](https://github.com/thekocapb/Handy/releases/download/v0.10.3-tinyasr.1/Handy-TinyASR-macOS-arm64.zip) · [Скачать для Windows · x64](https://github.com/thekocapb/Handy/releases/download/v0.10.3-tinyasr.1/Handy-TinyASR-Windows-x64.zip) · [Установка](docs/README.ru.md) · [Все тесты](docs/benchmarks.ru.md) · [Релизы](https://github.com/thekocapb/Handy/releases)
 
 ### Что изменилось по сравнению с [оригинальным Handy 0.10.3](https://github.com/cjpais/Handy/tree/v0.10.3)
 
@@ -28,7 +28,7 @@
 
 Для короткой фразы указана медиана семи повторов после прогрева. На **72 записях живой диктовки** TinyASR была ближе к автоматической расшифровке в 46 случаях, Nemotron 3.5 в 3 случаях, ещё в 23 результат был одинаковым. У этой выборки нет ручной разметки. Для оценки ошибок по словам использован открытый набор FLEURS.
 
-[Таблицы, методика и ограничения](docs/benchmarks.md) · [Исходные замеры времени](docs/tinyasr-speed.csv) · [Сборка из исходников](BUILD.md)
+[Таблицы, методика и ограничения](docs/benchmarks.ru.md) · [Исходные замеры времени](docs/tinyasr-speed.csv) · [Сборка из исходников](BUILD.md)
 
 ---
 
