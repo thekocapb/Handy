@@ -5,13 +5,17 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Build run in this repository
+        description: Build run ID or "release" for a packaged Mac disk image
         type: string
         required: true
       artifact:
-        description: Exact artifact from a trusted main build
+        description: Artifact name or release tag for a Mac disk image
         type: string
         required: true
+      dmg_sha256:
+        description: Expected SHA-256 for release disk images
+        type: string
+        required: false
       runner:
         description: Matching runner architecture
         type: choice
@@ -23,6 +27,7 @@ on:
             windows-11-arm,
             macos-26,
             macos-15-intel,
+            macos-26-intel,
           ]
         required: true
 
@@ -38,7 +43,23 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Get a release disk image and verify its pinned hash
+        if: inputs.run_id == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.artifact }}
+          EXPECTED: ${{ inputs.dmg_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUNNER_OS" == macOS && "$TAG" =~ ^v[0-9][a-zA-Z0-9.-]+$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          arch=x64
+          if [[ "$RUNNER_ARCH" == ARM64 ]]; then arch=arm64; fi
+          file="Handy-TinyASR-macOS-$arch.dmg"
+          gh release download "$TAG" -p "$file" -D packages
+          echo "$EXPECTED  packages/$file" | shasum -a 256 -c -
       - name: Check build provenance
+        if: inputs.run_id != 'release'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,6 +80,7 @@ jobs:
           assert job["path"] in (".github/workflows/main-build.yml", ".github/workflows/build-test.yml")
           PYTHON
       - uses: actions/download-artifact@v5
+        if: inputs.run_id != 'release'
         with:
           name: ${{ inputs.artifact }}
           run-id: ${{ inputs.run_id }}
