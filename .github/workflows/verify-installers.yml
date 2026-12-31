@@ -1,0 +1,146 @@
+name: Verify packaged TinyASR
+run-name: Verify ${{ inputs.artifact }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Build run in this repository
+        type: string
+        required: true
+      artifact:
+        description: Exact artifact from a trusted main build
+        type: string
+        required: true
+      runner:
+        description: Matching runner architecture
+        type: choice
+        options:
+          [
+            ubuntu-24.04,
+            ubuntu-24.04-arm,
+            windows-latest,
+            windows-11-arm,
+            macos-26,
+            macos-15-intel,
+          ]
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check build provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          if [[ "$RUNNER_OS" == Windows ]]; then py=python; else py=python3; fi
+          "$py" - <<'PYTHON'
+          import json, os, urllib.request
+          repo = os.environ["GITHUB_REPOSITORY"]
+          endpoint = f"https://api.github.com/repos/{repo}/actions/runs/{os.environ['RUN_ID']}"
+          req = urllib.request.Request(endpoint, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
+          with urllib.request.urlopen(req, timeout=30) as response:
+              job = json.load(response)
+          assert job["head_branch"] == "main" and job["head_repository"]["full_name"] == repo
+          assert job["event"] in ("push", "workflow_dispatch")
+          assert job["path"] in (".github/workflows/main-build.yml", ".github/workflows/build-test.yml")
+          PYTHON
+      - uses: actions/download-artifact@v5
+        with:
+          name: ${{ inputs.artifact }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: packages
+      - name: Fetch verified model and print package hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python scripts/prepare-tinyasr.py --weights
+          else
+            python3 scripts/prepare-tinyasr.py --weights
+          fi
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            find packages -type f -exec shasum -a 256 {} +
+          else
+            find packages -type f -exec sha256sum {} +
+          fi
+      - name: Install Debian package and test all available Linux formats
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb libwebkit2gtk-4.1-0 libgtk-layer-shell0 libayatana-appindicator3-1 libasound2t64 mesa-vulkan-drivers rpm2cpio cpio
+          smoke="$PWD/scripts/verify-tinyasr.py"
+          export HANDY_NO_GTK_LAYER_SHELL=1
+          count=0
+          while IFS= read -r -d '' package; do
+            echo "Checking $package"
+            root=$(mktemp -d)
+            case "$package" in
+              *.deb)
+                sudo apt-get install -y "$package"
+                xvfb-run -a python3 "$smoke" /usr/bin/handy
+                ;;
+              *.rpm)
+                (cd "$root" && rpm2cpio "$package" | cpio -idm --quiet)
+                LD_LIBRARY_PATH="$root/usr/lib/Handy" APPDIR="$root" xvfb-run -a python3 "$smoke" "$root/usr/bin/handy"
+                ;;
+              *.AppImage)
+                chmod +x "$package"
+                (cd "$root" && "$package" --appimage-extract >/dev/null)
+                root="$root/squashfs-root"
+                LD_LIBRARY_PATH="$root/usr/lib/Handy:$root/usr/lib" APPDIR="$root" xvfb-run -a python3 "$smoke" "$root/usr/bin/handy"
+                ;;
+            esac
+            count=$((count+1))
+          done < <(find "$PWD/packages" -type f \( -name '*.AppImage' -o -name '*.rpm' -o -name '*.deb' \) -print0)
+          test "$count" -gt 0
+      - name: Install NSIS and MSI in separate folders and test the installed apps
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Test-HandyInstallation([string]$Folder) {
+            $exe = Get-ChildItem $Folder -Filter handy.exe -Recurse | Select-Object -First 1
+            if (-not $exe) { throw 'No installed executable' }
+            python scripts/verify-tinyasr.py $exe.FullName
+            if ($LASTEXITCODE -ne 0) { throw 'TinyASR worker failed' }
+          }
+          $setup = Get-ChildItem packages -Filter '*setup.exe' -Recurse | Select-Object -First 1
+          $msi = Get-ChildItem packages -Filter '*.msi' -Recurse | Select-Object -First 1
+          if (-not $setup -or -not $msi) { throw 'Both package formats required' }
+          $folder = Join-Path $env:RUNNER_TEMP 'handy-nsis'
+          $run = Start-Process $setup.FullName -ArgumentList @('/S', '/PORTABLE', "/D=$folder") -Wait -PassThru
+          if ($run.ExitCode) { throw "NSIS returned $($run.ExitCode)" }
+          Test-HandyInstallation $folder
+          $folder = Join-Path $env:RUNNER_TEMP 'handy-msi'
+          $run = Start-Process msiexec.exe -ArgumentList "/i `"$($msi.FullName)`" /qn /norestart INSTALLDIR=`"$folder`"" -Wait -PassThru
+          if ($run.ExitCode -notin 0,3010) { throw "MSI returned $($run.ExitCode)" }
+          if (-not (Test-Path $folder)) { $folder = Join-Path $env:ProgramFiles 'Handy TinyASR' }
+          Test-HandyInstallation $folder
+      - name: Mount, copy and test the macOS application
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          dmg=$(find packages -name '*.dmg' -print -quit)
+          test -n "$dmg"
+          hdiutil verify "$dmg"
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mounted" "$dmg"
+          ditto "$RUNNER_TEMP/mounted/Handy TinyASR.app" "$RUNNER_TEMP/Handy TinyASR.app"
+          hdiutil detach "$RUNNER_TEMP/mounted"
+          codesign --verify --deep --strict "$RUNNER_TEMP/Handy TinyASR.app"
+          python3 scripts/verify-tinyasr.py "$RUNNER_TEMP/Handy TinyASR.app/Contents/MacOS/handy"
