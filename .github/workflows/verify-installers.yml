@@ -36,28 +36,56 @@ permissions:
   contents: read
 
 jobs:
+  # GitHub requires push access to read draft assets. Keep that token on
+  # a separate machine that never checks out or executes the package.
+  stage-dmg:
+    if: inputs.run_id == 'release' && startsWith(inputs.runner, 'macos-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the selected disk image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.artifact }}
+          EXPECTED: ${{ inputs.dmg_sha256 }}
+          PLATFORM: ${{ inputs.runner }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9][a-zA-Z0-9.-]+$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          arch=arm64
+          if [[ "$PLATFORM" == *-intel ]]; then arch=x64; fi
+          file="Handy-TinyASR-macOS-$arch.dmg"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$file"
+          echo "$EXPECTED  $file" | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: disk-image
+          path: "*.dmg"
+          retention-days: 1
   verify:
+    needs: stage-dmg
+    if: ${{ !cancelled() && (needs.stage-dmg.result == 'success' || inputs.run_id != 'release') }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Get a release disk image and verify its pinned hash
+      - uses: actions/download-artifact@v5
+        if: inputs.run_id == 'release'
+        with:
+          name: disk-image
+          path: packages
+      - name: Check the disk image on the target machine
         if: inputs.run_id == 'release'
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.artifact }}
           EXPECTED: ${{ inputs.dmg_sha256 }}
-        shell: bash
         run: |
           set -euo pipefail
-          [[ "$RUNNER_OS" == macOS && "$TAG" =~ ^v[0-9][a-zA-Z0-9.-]+$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
           arch=x64
           if [[ "$RUNNER_ARCH" == ARM64 ]]; then arch=arm64; fi
-          file="Handy-TinyASR-macOS-$arch.dmg"
-          gh release download "$TAG" -p "$file" -D packages
-          echo "$EXPECTED  packages/$file" | shasum -a 256 -c -
+          echo "$EXPECTED  packages/Handy-TinyASR-macOS-$arch.dmg" | shasum -a 256 -c -
       - name: Check build provenance
         if: inputs.run_id != 'release'
         shell: bash
