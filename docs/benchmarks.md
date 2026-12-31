@@ -114,3 +114,21 @@ The [EN/RU/UK pack](https://github.com/thekocapb/Handy/releases/download/v0.10.3
 ```text
 78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69  tinyasr-en-ru-uk.tzf
 ```
+
+## Installer verification
+
+| System                                                                                                                                                | Checks                                                                                                                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS · Apple Silicon                                                                                                                                 | Mounted the DMG on an M4 and verified the ad-hoc signature. The app inside the image transcribed a Russian sentence in batch and streaming modes. Tested reset and silence. Verified the ZIP after extraction.                  |
+| [macOS · Intel](https://github.com/thekocapb/Handy/actions/runs/52944913132)                                                                          | Checked the SHA-256 and DMG integrity, copied the app, verified the signature and ran the worker on an Intel machine.                                                                                                           |
+| Windows · [x64](https://github.com/thekocapb/Handy/actions/runs/52944790137) and [ARM64](https://github.com/thekocapb/Handy/actions/runs/52943348763) | Installed the EXE in portable mode and MSI in normal mode. Tested both installed workers. Also tested the x64 ZIP's files on a PC with an RTX 4070 SUPER.                                                                       |
+| Linux · x64                                                                                                                                           | [Installed the DEB on Ubuntu](https://github.com/thekocapb/Handy/actions/runs/52943692788). [Extracted AppImage and RPM](https://github.com/thekocapb/Handy/actions/runs/52946137031) and ran the executable from each package. |
+| [Linux · ARM64](https://github.com/thekocapb/Handy/actions/runs/52946132777)                                                                          | Installed the DEB on Ubuntu. Extracted and ran the executables from the AppImage and RPM.                                                                                                                                       |
+
+The [worker check](../scripts/verify-tinyasr.py) on clean GitHub machines exercises the model catalog, original weight loading and silent input in Russian, English and Ukrainian. It covers batch inference, cancellation and stream finalization. The [Nix build](https://github.com/thekocapb/Handy/actions/runs/52941590946) also passed.
+
+On both [x64](https://github.com/thekocapb/Handy/actions/runs/52946467235) and [ARM64](https://github.com/thekocapb/Handy/actions/runs/52946457605), we also installed the RPM through DNF in Fedora 44 containers and launched the AppImage on Ubuntu 24.04 with `APPIMAGE_EXTRACT_AND_RUN=1` without FUSE. The worker checks passed in all four cases.
+
+In a clean Mac profile without a selected dictation language, Handy defaulted to English and returned an empty transcript for the Russian test clip. After selecting Russian, it transcribed the full sentence.
+
+Microphone permissions, global shortcuts and pasting depend on the desktop environment. Automated tests do not cover that entire interaction on every machine.
