@@ -35,6 +35,9 @@
       "continue": "जारी रखें"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "M4 पर 3 में सबसे तेज़ · 5.4 सेकंड की रूसी आवाज़ 61 मिलीसेकंड में"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "तेज़ और काफ़ी सटीक."

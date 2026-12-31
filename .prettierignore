@@ -19,3 +19,8 @@ src-tauri/src/catalog/catalog.json
 # Misc
 .DS_Store
 *.log
+
+# Preserve vendored sources and upstream documentation byte-for-byte
+src-tauri/vendor/
+README.upstream.md
+docs/licenses/

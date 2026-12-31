@@ -35,6 +35,9 @@
       "continue": "ดำเนินการต่อ"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "เร็วที่สุดใน 3 รุ่นบน M4 · เสียงรัสเซีย 5.4 วินาทีใน 61 มิลลิวินาที"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "เร็วและแม่นยำพอสมควร"

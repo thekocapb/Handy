@@ -35,6 +35,9 @@
       "continue": "Продовжити"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "Найшвидша з 3 на M4 · 5,4 с російської мови за 61 мс"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Швидка та досить точна"

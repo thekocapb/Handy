@@ -1,0 +1,14 @@
+machine,model,backend,audio_seconds,load_ms,first_ms,warm_1_ms,warm_2_ms,warm_3_ms,warm_4_ms,warm_5_ms,warm_6_ms,warm_7_ms,median_ms,times_realtime
+mac,tinyasr-en-ru-uk.tzf,CPU,5.399875,134,77,73,75,74,60,60,61,60,61,88.5
+mac,nemotron-3.5-asr-streaming-0.6b-Q8_0.gguf,MTL0,5.399875,290,1020,157,156,156,155,145,148,164,156,34.6
+mac,Voxtral-Mini-4B-Realtime-2602-Q8_0.gguf,MTL0,5.399875,1538,7172,3712,3082,3176,3229,3607,3488,3240,3240,1.7
+win,parakeet-tdt-0.6b-v3-Q8_0.gguf,Vulkan0,5.399875,1544,104,78,89,70,70,63,61,61,70,77.1
+win,gigaam-v4-e2e-rnnt-Q8_0.gguf,Vulkan0,5.399875,400,947,75,80,71,78,93,71,80,78,69.2
+win,nemotron-labs-unified-asr-0.6b-Q8_0.gguf,Vulkan0,5.399875,1309,96,78,81,83,79,83,67,69,79,68.4
+win,tinyasr-en-ru-uk.tzf,CPU,5.399875,281,92,89,86,87,87,86,87,88,87,62.1
+win,nemotron-3.5-asr-streaming-0.6b-Q8_0.gguf,Vulkan0,5.399875,1079,381,119,119,117,123,122,128,116,119,45.4
+win,gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf,Vulkan0,5.399875,1020,201,173,176,172,180,175,176,172,175,30.9
+win,whisper-medium-Q8_0.gguf,Vulkan0,5.399875,1417,492,198,228,204,177,183,192,176,192,28.1
+win,Qwen3-ASR-0.6B-Q8_0.gguf,Vulkan0,5.399875,1902,205,249,243,201,172,171,198,196,198,27.3
+win,Qwen3-ASR-1.7B-Q8_0.gguf,Vulkan0,5.399875,3395,534,351,343,335,329,324,324,325,329,16.4
+win,Voxtral-Mini-4B-Realtime-2602-Q5_K_M.gguf,Vulkan0,5.399875,3245,723,423,426,425,424,432,441,440,426,12.7

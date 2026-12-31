@@ -63,6 +63,37 @@ pub struct ModelInfo {
     pub supports_language_detection: bool, // Whether the model can auto-detect language (gates the "Auto" option)
 }
 
+pub(crate) const TINYASR_FILE: &str = "tinyasr-en-ru-uk.tzf";
+pub(crate) const TINYASR_HASH: &str =
+    "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69";
+
+fn tinyasr_model() -> ModelInfo {
+    ModelInfo {
+        id: "tinyasr-en-ru-uk".into(),
+        name: "Telegram TinyASR".into(),
+        description: "Fastest of 3 on M4 · 5.4 s of Russian in 61 ms".into(),
+        filename: TINYASR_FILE.into(),
+        source: ModelSource::Url {
+            url: format!("https://github.com/thekocapb/Handy/releases/download/v0.10.3-tinyasr.1/{TINYASR_FILE}"),
+            sha256: Some(TINYASR_HASH.into()),
+        },
+        size_mb: 37,
+        is_downloaded: false,
+        is_downloading: false,
+        partial_size: 0,
+        // The small local comparison is not a Handy catalog grade.
+        accuracy_score: 0.0,
+        speed_score: 0.0,
+        supports_translation: false,
+        is_recommended: false,
+        supported_languages: vec!["en".into(), "ru".into(), "uk".into()],
+        supports_language_selection: true,
+        is_custom: false,
+        supports_streaming: true,
+        supports_language_detection: false,
+    }
+}
+
 const CHINESE_LANGUAGE_CODE: &str = "zh";
 
 fn recognition_language(language: &str) -> &str {
@@ -889,6 +920,9 @@ impl ModelManager {
         }
 
         let mut available_models = HashMap::new();
+
+        let tiny = tinyasr_model();
+        available_models.insert(tiny.id.clone(), tiny);
 
         // Whisper supported languages (99 languages from tokenizer)
         let whisper_languages: Vec<String> = vec![

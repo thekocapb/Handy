@@ -35,6 +35,9 @@
       "continue": "続行"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "M4 で 3 モデル中最速 · ロシア語 5.4 秒を 61 ミリ秒で処理"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "高速でそこそこ正確。"

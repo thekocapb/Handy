@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { TINYASR } from "@/lib/models/catalog";
 import { catalog } from "@handy-computer/models";
 import type { ModelInfo } from "@/bindings";
 import { repoIdOf } from "@/lib/models/retired";
@@ -10,7 +11,9 @@ import type { TableModel } from "./context";
 
 // Legacy (Url-sourced .bin) models still run from disk but aren't offered.
 export const isLegacyModel = (model: ModelInfo): boolean =>
-  typeof model.source === "object" && "Url" in model.source;
+  model.id !== TINYASR.id &&
+  typeof model.source === "object" &&
+  "Url" in model.source;
 
 // Extract a GGUF quantization label from a filename, if present (e.g. "Q8_0").
 const quantOf = (filename: string): string | null => {
@@ -29,7 +32,12 @@ const CATALOG_BY_REPO = new Map(
 /** An app model as the table shows it, joined to its catalog entry by repo. */
 export const toTableModel = (info: ModelInfo, t: TFunction): TableModel => {
   const repo = repoIdOf(info);
-  const model = info.is_custom || !repo ? undefined : CATALOG_BY_REPO.get(repo);
+  const model =
+    info.id === TINYASR.id
+      ? TINYASR
+      : info.is_custom || !repo
+        ? undefined
+        : CATALOG_BY_REPO.get(repo);
   return {
     id: info.id,
     name: getTranslatedModelName(info, t),

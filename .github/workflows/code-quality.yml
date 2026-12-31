@@ -38,6 +38,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Prepare pinned TinyASR engine
+        run: python3 scripts/prepare-tinyasr.py
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -60,6 +62,9 @@ jobs:
 
       - name: Test keyboard utilities
         run: bun run test:keyboard
+
+      - name: Check TinyASR catalog entries
+        run: bun test scripts/tinyasr.test.ts
 
       - name: Run ESLint
         run: bun run lint

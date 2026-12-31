@@ -75,14 +75,32 @@ This guide covers how to set up the development environment and build Handy from
 ### 1. Clone the Repository
 
 ```bash
-git clone git@github.com:cjpais/Handy.git
+git clone --branch main https://github.com/thekocapb/Handy.git
 cd Handy
 ```
 
 ### 2. Install Dependencies
 
 ```bash
-bun install
+bun install --frozen-lockfile
+python3 scripts/prepare-tinyasr.py
+```
+
+The TinyASR integration requires Python 3.9+ and Git 2.28+ for setup. On Windows use
+`python` if needed. Run this step before any Cargo command. It fetches a pinned
+[TinyASR revision](https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84)
+into the ignored `src-tauri/vendor/tinyasr` folder, verifies the compressed
+helper networks and unpacks them. The app downloads the speech model on demand.
+
+To run the native tests including the optional speech model test, use
+
+```bash
+python3 scripts/prepare-tinyasr.py --weights
+bun test scripts/tinyasr.test.ts
+bun run build
+cd src-tauri
+cargo test --locked --release --features tauri/custom-protocol --lib -- --include-ignored engine_supervisor::worker::tiny_engine
+cd ..
 ```
 
 ### 3. Start Dev Server
@@ -135,13 +153,13 @@ Local builds use the ad-hoc `signingIdentity: "-"`. A rebuild can have a new mac
 identity while the old **System Settings > Privacy & Security > Accessibility** entry
 remains visibly enabled, leaving Handy on `Waiting...`.
 
-After installing the final bundle at `/Applications/Handy.app`, quit Handy, clear only its
+After installing the final bundle at `/Applications/Handy TinyASR.app`, quit Handy, clear only its
 stale Accessibility record, then reopen it:
 
 ```bash
-osascript -e 'tell application id "com.pais.handy" to quit' || true
-tccutil reset Accessibility com.pais.handy
-open /Applications/Handy.app
+osascript -e 'tell application id "io.github.thekocapb.handy.tinyasr" to quit' || true
+tccutil reset Accessibility io.github.thekocapb.handy.tinyasr
+open "/Applications/Handy TinyASR.app"
 ```
 
 Grant Accessibility again when prompted. This does not reset Microphone or other TCC
@@ -152,7 +170,7 @@ bundles:
 
 ```bash
 codesign -dr - /path/to/previous/Handy.app 2>&1
-codesign -dr - /Applications/Handy.app 2>&1
+codesign -dr - "/Applications/Handy TinyASR.app" 2>&1
 ```
 
 An ad-hoc requirement contains a `cdhash`; a changed requirement confirms the rebuild is

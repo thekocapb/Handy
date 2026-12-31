@@ -3,6 +3,7 @@ import type { ModelInfo } from "@/bindings";
 import { useModelStore } from "@/stores/modelStore";
 import {
   CURATED_ASR,
+  TINYASR,
   groupModels,
   picksFor,
   type CatalogModel,
@@ -23,7 +24,7 @@ export const useModelCatalog = (languages: string[]) => {
   const infoByRepo = useMemo(() => {
     const map = new Map<string, ModelInfo>();
     for (const info of infos) {
-      const repo = repoIdOf(info);
+      const repo = info.id === TINYASR.id ? TINYASR.repository : repoIdOf(info);
       if (repo && !info.is_custom && !map.has(repo)) map.set(repo, info);
     }
     return map;

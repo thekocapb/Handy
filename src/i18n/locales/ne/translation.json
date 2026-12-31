@@ -35,6 +35,9 @@
       "continue": "जारी राख्नुहोस्"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "M4 मा ३ मध्ये सबैभन्दा छिटो · ५.४ सेकेन्डको रुसी वाणी ६१ मिलिसेकेन्डमा"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "छिटो र राम्रै सटीक।"

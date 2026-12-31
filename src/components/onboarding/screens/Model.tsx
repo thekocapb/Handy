@@ -36,6 +36,7 @@ import { OnboardingShell, ScreenHeader, ScreenMain } from "../OnboardingShell";
 import { useOnboardingStore } from "../onboardingStore";
 import { useDownloadWords } from "../DownloadStatus";
 import { languageName } from "@/lib/constants/languages";
+import { TINYASR } from "@/lib/models/catalog";
 import type { CatalogModel, ModelRow, PickRole } from "@/lib/models/catalog";
 import type { useOnboardingModels } from "../useOnboardingModels";
 import { moveModels } from "./modelTransitions";
@@ -301,9 +302,13 @@ export const Model: React.FC<ModelProps> = ({
           {/* With two rows of grades, the download takes this line's room. */}
           {!(dense && showsDownload(id)) && (
             <span {...vt(id, "d")} className="mt-[2px] text-ink-2">
-              {role === "extra"
-                ? row.model.description
-                : t(`onboarding.model.lines.${ROLE_KEYS[role]}`)}
+              {id === TINYASR.id
+                ? t("onboarding.models.tinyasr-en-ru-uk.description", {
+                    defaultValue: TINYASR.description,
+                  })
+                : role === "extra"
+                  ? row.model.description
+                  : t(`onboarding.model.lines.${ROLE_KEYS[role]}`)}
             </span>
           )}
           <span className="mt-[10px] grid grid-cols-[84px_1fr] items-center gap-x-[12px] gap-y-[8px] self-stretch">

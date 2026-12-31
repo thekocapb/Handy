@@ -35,6 +35,9 @@
       "continue": "Continua"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "Il più veloce dei 3 su M4 · 5,4 s di russo in 61 ms"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Veloce e abbastanza accurato."

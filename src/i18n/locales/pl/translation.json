@@ -35,6 +35,9 @@
       "continue": "Kontynuuj"
     },
     "models": {
+      "tinyasr-en-ru-uk": {
+        "description": "Najszybszy z 3 na M4 · 5,4 s mowy rosyjskiej w 61 ms"
+      },
       "small": {
         "name": "Whisper Small",
         "description": "Szybki i dość dokładny."
